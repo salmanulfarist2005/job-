@@ -3,20 +3,22 @@ import { X } from 'lucide-react';
 
 const FiltersSidebar = ({ jobs = [], filters, setFilters, jobTypeFilter, setJobTypeFilter }) => {
 
+  const openJobs = useMemo(() => jobs.filter(j => j.status !== 'CLOSED'), [jobs]);
+
   const uniqueCities = useMemo(() => {
-    const cities = jobs.map(j => j.city).filter(Boolean);
+    const cities = openJobs.map(j => j.city).filter(Boolean);
     return [...new Set(cities)].sort();
-  }, [jobs]);
+  }, [openJobs]);
 
   const uniqueIndustries = useMemo(() => {
-    const industries = jobs.map(j => j.industry).filter(Boolean);
+    const industries = openJobs.map(j => j.industry).filter(Boolean);
     return [...new Set(industries)].sort();
-  }, [jobs]);
+  }, [openJobs]);
 
   const uniqueExperiences = useMemo(() => {
-    const exps = jobs.map(j => j.experience || j.work_experience).filter(Boolean);
+    const exps = openJobs.map(j => j.experience).filter(Boolean);
     return [...new Set(exps)].sort();
-  }, [jobs]);
+  }, [openJobs]);
 
   const handleCheckboxChange = (filterCategory, value) => {
     setFilters(prev => {
@@ -63,11 +65,9 @@ const FiltersSidebar = ({ jobs = [], filters, setFilters, jobTypeFilter, setJobT
           className="w-full text-sm border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"
         >
           <option value="All">All Types</option>
-          <option value="Full-time">Full-time</option>
-          <option value="Part-time">Part-time</option>
+          <option value="Full time">Full time</option>
+          <option value="Part time">Part time</option>
           <option value="Contract">Contract</option>
-          <option value="Internship">Internship</option>
-          <option value="Freelance">Freelance</option>
         </select>
       </div>
 
@@ -75,7 +75,7 @@ const FiltersSidebar = ({ jobs = [], filters, setFilters, jobTypeFilter, setJobT
       {uniqueCities.length > 0 && (
         <div className="mb-6">
           <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">City</h4>
-          <div className="space-y-2 max-h-48 overflow-y-auto pr-2">
+          <div className="space-y-2">
             {uniqueCities.map((city, idx) => (
               <label key={idx} className="flex items-center space-x-2 text-sm text-gray-600 cursor-pointer">
                 <input
@@ -95,7 +95,7 @@ const FiltersSidebar = ({ jobs = [], filters, setFilters, jobTypeFilter, setJobT
       {uniqueIndustries.length > 0 && (
         <div className="mb-6">
           <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Industry</h4>
-          <div className="space-y-2 max-h-48 overflow-y-auto pr-2">
+          <div className="space-y-2">
             {uniqueIndustries.map((industry, idx) => (
               <label key={idx} className="flex items-center space-x-2 text-sm text-gray-600 cursor-pointer">
                 <input
@@ -113,7 +113,7 @@ const FiltersSidebar = ({ jobs = [], filters, setFilters, jobTypeFilter, setJobT
 
       {/* Work Experience Filter */}
       {uniqueExperiences.length > 0 && (
-        <div className="mb-6">
+        <div>
           <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Work Experience</h4>
           <div className="space-y-2 max-h-48 overflow-y-auto pr-2">
             {uniqueExperiences.map((exp, idx) => (
@@ -130,7 +130,6 @@ const FiltersSidebar = ({ jobs = [], filters, setFilters, jobTypeFilter, setJobT
           </div>
         </div>
       )}
-
     </div>
   );
 };
