@@ -1,6 +1,7 @@
 import { useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { Lock, User } from 'lucide-react';
 
 const Register = () => {
@@ -12,6 +13,7 @@ const Register = () => {
   
   const { register } = useContext(AuthContext);
   const navigate = useNavigate();
+  const toast = useToast();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,6 +33,7 @@ const Register = () => {
     
     try {
       await register(username, password);
+      toast.success('Account created successfully!');
       navigate('/admin/dashboard');
     } catch (err) {
       setError(err.message || 'Registration failed.');

@@ -1,11 +1,15 @@
 import { useState, useContext } from 'react';
 import { DepartmentContext } from '../../context/DepartmentContext';
 import { Plus, Trash2, Building2 } from 'lucide-react';
+import { useToast } from '../../context/ToastContext';
+import ConfirmModal from '../../components/ConfirmModal';
 
 const ManageDepartments = () => {
   const { departments, addDepartment, deleteDepartment } = useContext(DepartmentContext);
+  const toast = useToast();
   const [newDeptName, setNewDeptName] = useState('');
   const [error, setError] = useState('');
+  const [confirmConfig, setConfirmConfig] = useState({ isOpen: false, title: '', message: '', onConfirm: () => {} });
 
   const handleAdd = (e) => {
     e.preventDefault();
@@ -19,15 +23,23 @@ const ManageDepartments = () => {
     try {
       addDepartment(newDeptName);
       setNewDeptName(''); // Clear input on success
+      toast.success('Department added successfully');
     } catch (err) {
       setError(err.message);
+      toast.error(err.message);
     }
   };
 
   const handleDelete = (id, name) => {
-    if (window.confirm(`Are you sure you want to delete the "${name}" department?`)) {
-      deleteDepartment(id);
-    }
+    setConfirmConfig({
+      isOpen: true,
+      title: 'Delete Department?',
+      message: `Are you sure you want to delete the "${name}" department? This might affect job listings associated with it.`,
+      onConfirm: () => {
+        deleteDepartment(id);
+        toast.success('Department deleted successfully');
+      }
+    });
   };
 
   return (
@@ -118,6 +130,10 @@ const ManageDepartments = () => {
         </div>
 
       </div>
+      <ConfirmModal 
+        {...confirmConfig} 
+        onClose={() => setConfirmConfig({ ...confirmConfig, isOpen: false })} 
+      />
     </div>
   );
 };

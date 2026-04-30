@@ -2,20 +2,39 @@ import { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { JobContext } from '../../context/JobContext';
 import { Edit2, Trash2, Plus, Eye, XCircle, MapPin, Calendar, Briefcase } from 'lucide-react';
+import { useState } from 'react';
+import { useToast } from '../../context/ToastContext';
+import ConfirmModal from '../../components/ConfirmModal';
 
 const ManageJobs = () => {
   const { jobs, deleteJob, closeJob } = useContext(JobContext);
+  const toast = useToast();
+  const [confirmConfig, setConfirmConfig] = useState({ isOpen: false, type: 'danger', title: '', message: '', onConfirm: () => {} });
 
   const handleDelete = (id) => {
-    if (window.confirm('Are you sure you want to permanently delete this job posting?')) {
-      deleteJob(id);
-    }
+    setConfirmConfig({
+      isOpen: true,
+      type: 'danger',
+      title: 'Delete Job Posting?',
+      message: 'Are you sure you want to permanently delete this job posting? This action cannot be undone.',
+      onConfirm: () => {
+        deleteJob(id);
+        toast.success('Job posting deleted successfully');
+      }
+    });
   };
 
   const handleClose = (id, title) => {
-    if (window.confirm(`Are you sure you want to close "${title}"? Candidates will no longer be able to apply.`)) {
-      closeJob(id);
-    }
+    setConfirmConfig({
+      isOpen: true,
+      type: 'warning',
+      title: 'Close Job?',
+      message: `Are you sure you want to close "${title}"? Candidates will no longer be able to apply.`,
+      onConfirm: () => {
+        closeJob(id);
+        toast.success('Job closed successfully');
+      }
+    });
   };
 
   const ActionButtons = ({ job }) => (
@@ -181,6 +200,11 @@ const ManageJobs = () => {
           </div>
         )}
       </div>
+
+      <ConfirmModal 
+        {...confirmConfig} 
+        onClose={() => setConfirmConfig({ ...confirmConfig, isOpen: false })} 
+      />
     </div>
   );
 };

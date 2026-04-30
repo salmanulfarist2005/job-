@@ -2,6 +2,7 @@ import { useState, useContext, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { JobContext } from '../../context/JobContext';
 import { DepartmentContext } from '../../context/DepartmentContext';
+import { useToast } from '../../context/ToastContext';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
@@ -28,6 +29,7 @@ const AddJob = () => {
   const navigate = useNavigate();
   const { jobs, addJob, editJob, getJobById } = useContext(JobContext);
   const { departments } = useContext(DepartmentContext);
+  const toast = useToast();
   
   const isEditing = Boolean(id);
   
@@ -210,14 +212,16 @@ const AddJob = () => {
       try {
         if (isEditing) {
           editJob(id, finalData);
+          toast.success('Job updated successfully');
         } else {
           addJob(finalData);
+          toast.success('New job posted successfully');
         }
         setIsDirty(false);
         navigate('/admin/dashboard');
       } catch (err) {
         const detail = err?.message || 'A database error occurred. Please try again.';
-        setSummaryError(detail);
+        toast.error(detail);
         setIsSubmitting(false);
       }
     }, 600);

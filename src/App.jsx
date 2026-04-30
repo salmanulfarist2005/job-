@@ -23,6 +23,7 @@ import { JobProvider } from './context/JobContext';
 import { SubmissionProvider } from './context/SubmissionContext';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import { DepartmentProvider } from './context/DepartmentContext';
+import { ToastProvider } from './context/ToastContext';
 
 const PublicLayout = () => {
   const { adminUser } = useContext(AuthContext);
@@ -44,6 +45,7 @@ const PublicLayout = () => {
 function App() {
   return (
     <AuthProvider>
+      <ToastProvider>
       <DepartmentProvider>
         <JobProvider>
           <SubmissionProvider>
@@ -77,6 +79,7 @@ function App() {
           </SubmissionProvider>
         </JobProvider>
       </DepartmentProvider>
+        </ToastProvider>
     </AuthProvider>
   );
 }

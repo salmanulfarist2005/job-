@@ -2,6 +2,7 @@ import { useState, useRef, useContext } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { JobContext } from '../context/JobContext';
 import { Share2, UploadCloud, File, X } from 'lucide-react';
+import { useToast } from '../context/ToastContext';
 
 const Facebook = ({size=12}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>;
 const Twitter = ({size=12}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg>;
@@ -40,6 +41,7 @@ const JobApplication = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { jobs, getJobById } = useContext(JobContext);
+  const toast = useToast();
   
   const job = getJobById(id);
 
@@ -92,12 +94,12 @@ const JobApplication = () => {
     e.preventDefault();
     
     if (!skillsText.trim()) {
-      alert('Please enter your skills in the Skill Set field.');
+      toast.error('Please enter your skills in the Skill Set field.');
       return;
     }
     
     if (!resumeFile) {
-      alert('Please upload your resume in the Attachment Information section.');
+      toast.error('Please upload your resume in the Attachment Information section.');
       return;
     }
 
@@ -193,10 +195,10 @@ const JobApplication = () => {
         body: payload
       });
 
-      alert('Application submitted successfully!');
+      toast.success('Application submitted successfully!');
       navigate('/');
     } catch (err) {
-      alert(err.message || 'Error submitting application.');
+      toast.error(err.message || 'Error submitting application.');
     } finally {
       setIsSubmitting(false);
     }

@@ -1,6 +1,7 @@
 import { useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { Lock, User } from 'lucide-react';
 
 const Login = () => {
@@ -11,6 +12,7 @@ const Login = () => {
   
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
+  const toast = useToast();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,6 +27,7 @@ const Login = () => {
     
     try {
       await login(username, password);
+      toast.success('Welcome back!');
       navigate('/admin/dashboard');
     } catch (err) {
       setError(err.message || 'Invalid credentials.');
